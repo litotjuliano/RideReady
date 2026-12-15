@@ -26,6 +26,12 @@ namespace RideReady.Services
         /// <summary>Twilio Content SID of the driver-details template; same role as <see cref="DriverDetailsTemplateName"/> on Facebook.</summary>
         public string TwilioDriverDetailsContentSid { get; set; } = string.Empty;
 
+        /// <summary>The template used for every message on the active provider (Meta template name, or Twilio Content SID). Empty = plain text.</summary>
+        public string ActiveTemplate => Provider == WhatsAppProviders.Twilio ? TwilioTemplateContentSid : TemplateName;
+
+        /// <summary>The driver-details template on the active provider. Empty = the details go as one line.</summary>
+        public string ActiveDriverDetailsTemplate => Provider == WhatsAppProviders.Twilio ? TwilioDriverDetailsContentSid : DriverDetailsTemplateName;
+
         public string ApiUrl { get; set; } = string.Empty;
         public string AccessToken { get; set; } = string.Empty;
         public string PhoneNumberId { get; set; } = string.Empty;

@@ -533,6 +533,48 @@ namespace RideReady.Tests.Services
         }
 
         [Fact]
+        public async Task SendDriverDetailsToCustomerAsync_OnTwilioWithoutDriverDetailsContentSid_SendsOneLineThroughSendAsync()
+        {
+            var context = GetInMemoryDbContext();
+            var booking = await SeedBookingAsync(context);
+            await SeedAcceptedDriverAsync(context, booking);
+            var whatsAppSender = new FakeWhatsAppSender();
+            var settings = Options.Create(new WhatsAppSettings
+            {
+                Provider = WhatsAppProviders.Twilio,
+                DriverDetailsTemplateName = "rideready_driver_details", // a Facebook name must not leak into Twilio
+                TwilioTemplateContentSid = "HX1"
+            });
+            var service = new NotificationService(context, new FakeEmailSender(), whatsAppSender, new FakeCalendarSyncService(), Settings(), settings);
+
+            await service.SendDriverDetailsToCustomerAsync(booking.Id);
+
+            Assert.Empty(whatsAppSender.Templates);
+            Assert.StartsWith($"{booking.BookingReference} is confirmed.", Assert.Single(whatsAppSender.Sent).Message);
+        }
+
+        [Fact]
+        public async Task SendDriverDetailsToCustomerAsync_OnTwilioWithDriverDetailsContentSid_UsesTheContentSid()
+        {
+            var context = GetInMemoryDbContext();
+            var booking = await SeedBookingAsync(context);
+            await SeedAcceptedDriverAsync(context, booking);
+            var whatsAppSender = new FakeWhatsAppSender();
+            var settings = Options.Create(new WhatsAppSettings
+            {
+                Provider = WhatsAppProviders.Twilio,
+                DriverDetailsTemplateName = "rideready_driver_details",
+                TwilioDriverDetailsContentSid = "HX9"
+            });
+            var service = new NotificationService(context, new FakeEmailSender(), whatsAppSender, new FakeCalendarSyncService(), Settings(), settings);
+
+            await service.SendDriverDetailsToCustomerAsync(booking.Id);
+
+            Assert.Empty(whatsAppSender.Sent);
+            Assert.Equal("HX9", Assert.Single(whatsAppSender.Templates).Template);
+        }
+
+        [Fact]
         public async Task SendDriverDetailsToCustomerAsync_WhenDriverHasNotAccepted_Throws()
         {
             // Arrange

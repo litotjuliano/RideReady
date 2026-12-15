@@ -244,16 +244,16 @@ namespace RideReady.Services
                 () => _emailSender.SendAsync(booking.Customer.Email, "Your RideReady driver", message));
 
             // With the driver-details template configured each detail is its own variable, so WhatsApp shows them on separate lines.
-            if (!string.IsNullOrWhiteSpace(_whatsAppSettings.DriverDetailsTemplateName))
+            if (!string.IsNullOrWhiteSpace(_whatsAppSettings.ActiveDriverDetailsTemplate))
             {
                 var fields = DriverDetailsFields(booking, driver, quote?.TotalEstimatedFare);
                 return await SendAndLogAsync(bookingId, "Customer", booking.CustomerId, booking.Customer.Phone, "WhatsApp", DriverDetailsEvent,
                     null, message,
-                    () => _whatsAppSender.SendTemplateAsync(booking.Customer.Phone, _whatsAppSettings.DriverDetailsTemplateName, fields));
+                    () => _whatsAppSender.SendTemplateAsync(booking.Customer.Phone, _whatsAppSettings.ActiveDriverDetailsTemplate, fields));
             }
 
             // Otherwise it goes as one line inside the general template, which already begins "Update on your RideReady booking:".
-            var oneLine = string.IsNullOrWhiteSpace(_whatsAppSettings.TemplateName)
+            var oneLine = string.IsNullOrWhiteSpace(_whatsAppSettings.ActiveTemplate)
                 ? message
                 : message.Replace($"Your RideReady booking {booking.BookingReference} is confirmed.", $"{booking.BookingReference} is confirmed.");
             return await SendAndLogAsync(bookingId, "Customer", booking.CustomerId, booking.Customer.Phone, "WhatsApp", DriverDetailsEvent,
