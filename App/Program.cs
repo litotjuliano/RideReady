@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Options;
 using RideReady.Data;
 using RideReady.Jobs;
 using RideReady.Services;
@@ -54,12 +55,10 @@ builder.Services.AddScoped<IDriverPortalService, DriverPortalService>();
 
 // Register notification services (Email, WhatsApp, Google Calendar)
 builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
-builder.Services.Configure<WhatsAppSettings>(builder.Configuration.GetSection("WhatsAppSettings"));
 builder.Services.Configure<GoogleCalendarSettings>(builder.Configuration.GetSection("GoogleCalendarSettings"));
 
-builder.Services.AddHttpClient<WhatsAppCloudApiSender>();
+builder.Services.AddWhatsAppProviders(builder.Configuration);
 builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
-builder.Services.AddScoped<IWhatsAppSender>(sp => sp.GetRequiredService<WhatsAppCloudApiSender>());
 builder.Services.AddScoped<ICalendarSyncService, GoogleCalendarSyncService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
 
@@ -122,6 +121,10 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<RideReadyDbContext>();
     await db.Database.MigrateAsync();
+
+    // First run only: copy the WhatsApp values from the environment into the database (Facebook stays active); after that Super Admin owns them.
+    await scope.ServiceProvider.GetRequiredService<WhatsAppSettingsStore>()
+        .SeedIfEmptyAsync(scope.ServiceProvider.GetRequiredService<IOptions<WhatsAppSettings>>().Value);
 }
 
 // Behind the droplet's nginx TLS proxy: trust X-Forwarded-Proto/For so the app sees https.
