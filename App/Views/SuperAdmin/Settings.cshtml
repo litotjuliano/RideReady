@@ -97,15 +97,19 @@
             <div class="rr-field">
                 <label asp-for="TwilioTemplateContentSid" class="rr-label">Message template Content SID</label>
                 <input asp-for="TwilioTemplateContentSid" />
+                @if (Model.TwilioTemplateContentSid.Length > 0) {<span class="rr-hint">WhatsApp approval: <b>@Model.MainStatus.Status</b>@(Model.MainStatus.Reason != null ? " (" + Model.MainStatus.Reason + ")" : "")</span>}
             </div>
             <div class="rr-field">
                 <label asp-for="TwilioDriverDetailsContentSid" class="rr-label">Driver-details Content SID</label>
                 <input asp-for="TwilioDriverDetailsContentSid" />
+                @if (Model.TwilioDriverDetailsContentSid.Length > 0) {<span class="rr-hint">WhatsApp approval: <b>@Model.DriverDetailsStatus.Status</b>@(Model.DriverDetailsStatus.Reason != null ? " (" + Model.DriverDetailsStatus.Reason + ")" : "")</span>}
             </div>
         </div>
 
         <div class="rr-btn-row">
             <button type="submit" class="rr-btn">Save settings</button>
+            <a asp-controller="SuperAdmin" asp-action="Settings" class="rr-btn rr-btn-sec">Refresh approval status</a>
+            @if (Model.ShowApprovalWarning) {<span class="rr-error" role="alert">Twilio is selected but a template is not approved by WhatsApp yet. Messages that use it will fail until it is.</span>}
         </div>
     </form>
 </section>

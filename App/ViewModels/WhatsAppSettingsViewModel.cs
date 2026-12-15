@@ -29,6 +29,15 @@ namespace RideReady.ViewModels
         /// <summary>What the last "Copy templates from Facebook" did, one entry per template.</summary>
         public IReadOnlyList<TemplateCopyResult> CopyResults { get; set; } = new List<TemplateCopyResult>();
 
+        public TwilioApprovalStatus MainStatus { get; set; } = new("not-set", null);
+        public TwilioApprovalStatus DriverDetailsStatus { get; set; } = new("not-set", null);
+
+        /// <summary>Twilio is the active provider but a template is still waiting for, or failed, WhatsApp approval.</summary>
+        public bool ShowApprovalWarning => Provider == WhatsAppProviders.Twilio
+            && (NotApproved(MainStatus) || NotApproved(DriverDetailsStatus));
+
+        private static bool NotApproved(TwilioApprovalStatus s) => s.Status is "received" or "pending" or "rejected" or "paused" or "disabled";
+
         /// <summary>The page model for the saved settings: tokens are left out, only whether they exist is kept.</summary>
         public static WhatsAppSettingsViewModel From(WhatsAppSettings s) => new()
         {

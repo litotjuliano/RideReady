@@ -30,7 +30,7 @@ namespace RideReady.Tests.Controllers
         private sealed record Harness(
             SuperAdminController Controller, Func<WhatsAppSettingsStore> NewStore, RecordingHttpHandler Twilio, RecordingHttpHandler Facebook);
 
-        private static async Task<Harness> BuildAsync(WhatsAppSettings? saved = null, HttpStatusCode twilioStatus = HttpStatusCode.Created, string twilioBody = "{\"sid\":\"SM1\"}", ITemplateCopyService? copier = null)
+        private static async Task<Harness> BuildAsync(WhatsAppSettings? saved = null, HttpStatusCode twilioStatus = HttpStatusCode.Created, string twilioBody = "{\"sid\":\"SM1\"}", ITemplateCopyService? copier = null, ITwilioApprovalStatusService? statusService = null)
         {
             var db = Guid.NewGuid().ToString();
             var protection = new EphemeralDataProtectionProvider();
@@ -47,7 +47,8 @@ namespace RideReady.Tests.Controllers
                 NewStore(),
                 new WhatsAppCloudApiSender(new HttpClient(facebook), options),
                 new TwilioWhatsAppSender(new HttpClient(twilio), options),
-                copier ?? new FakeTemplateCopyService())
+                copier ?? new FakeTemplateCopyService(),
+                statusService ?? new FakeStatusService())
             {
                 TempData = new TempDataDictionary(new Microsoft.AspNetCore.Http.DefaultHttpContext(), new NullTempDataProvider())
             };
@@ -161,6 +162,60 @@ namespace RideReady.Tests.Controllers
                 Received = settings;
                 return Task.FromResult<IReadOnlyList<TemplateCopyResult>>(Results);
             }
+        }
+
+        private sealed class FakeStatusService : ITwilioApprovalStatusService
+        {
+            public Func<string, TwilioApprovalStatus> Respond { get; set; } = sid => new("approved", null);
+
+            public Task<TwilioApprovalStatus> GetAsync(WhatsAppSettings settings, string contentSid, CancellationToken ct = default) =>
+                Task.FromResult(string.IsNullOrWhiteSpace(contentSid) ? new TwilioApprovalStatus("not-set", null) : Respond(contentSid));
+        }
+
+        private static WhatsAppSettings SavedTwilioWithSids() => new()
+        {
+            Provider = WhatsAppProviders.Twilio,
+            TwilioAccountSid = "ACabc", TwilioAuthToken = "tok", TwilioFromNumber = "+60123456789",
+            TwilioTemplateContentSid = "HXmain", TwilioDriverDetailsContentSid = "HXdriver",
+        };
+
+        [Fact]
+        public async Task Get_ShowsStatusOfEachContentSid_AndWarnsWhenTwilioIsActiveAndOneIsNotApproved()
+        {
+            var status = new FakeStatusService { Respond = sid => sid == "HXmain" ? new("approved", null) : new("pending", null) };
+            var h = await BuildAsync(SavedTwilioWithSids(), statusService: status);
+
+            var model = Assert.IsType<WhatsAppSettingsViewModel>(Assert.IsType<ViewResult>(await h.Controller.Settings()).Model);
+
+            Assert.Equal("approved", model.MainStatus.Status);
+            Assert.Equal("pending", model.DriverDetailsStatus.Status);
+            Assert.True(model.ShowApprovalWarning);
+        }
+
+        [Fact]
+        public async Task Get_WhenFacebookIsActive_NoApprovalWarningEvenIfPending()
+        {
+            var saved = SavedTwilioWithSids();
+            saved.Provider = WhatsAppProviders.Facebook;
+            saved.ApiUrl = "https://graph.facebook.com/v18.0";
+            var status = new FakeStatusService { Respond = _ => new("pending", null) };
+            var h = await BuildAsync(saved, statusService: status);
+
+            var model = Assert.IsType<WhatsAppSettingsViewModel>(Assert.IsType<ViewResult>(await h.Controller.Settings()).Model);
+
+            Assert.False(model.ShowApprovalWarning);
+        }
+
+        [Fact]
+        public async Task Get_WhenStatusServiceUnavailable_StillReturnsViewWithoutWarning()
+        {
+            var status = new FakeStatusService { Respond = _ => new("unavailable", "Twilio is down") };
+            var h = await BuildAsync(SavedTwilioWithSids(), statusService: status);
+
+            var model = Assert.IsType<WhatsAppSettingsViewModel>(Assert.IsType<ViewResult>(await h.Controller.Settings()).Model);
+
+            Assert.Equal("unavailable", model.MainStatus.Status);
+            Assert.False(model.ShowApprovalWarning);
         }
 
         [Fact]

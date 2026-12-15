@@ -59,6 +59,7 @@ builder.Services.Configure<GoogleCalendarSettings>(builder.Configuration.GetSect
 
 builder.Services.AddWhatsAppProviders(builder.Configuration);
 builder.Services.AddHttpClient<ITemplateCopyService, TemplateCopyService>();
+builder.Services.AddHttpClient<ITwilioApprovalStatusService, TwilioApprovalStatusService>();
 builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 builder.Services.AddScoped<ICalendarSyncService, GoogleCalendarSyncService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();

@@ -12,13 +12,15 @@ namespace RideReady.Controllers
         private readonly WhatsAppCloudApiSender _facebook;
         private readonly TwilioWhatsAppSender _twilio;
         private readonly ITemplateCopyService _templateCopy;
+        private readonly ITwilioApprovalStatusService _approvalStatus;
 
-        public SuperAdminController(WhatsAppSettingsStore store, WhatsAppCloudApiSender facebook, TwilioWhatsAppSender twilio, ITemplateCopyService templateCopy)
+        public SuperAdminController(WhatsAppSettingsStore store, WhatsAppCloudApiSender facebook, TwilioWhatsAppSender twilio, ITemplateCopyService templateCopy, ITwilioApprovalStatusService approvalStatus)
         {
             _store = store;
             _facebook = facebook;
             _twilio = twilio;
             _templateCopy = templateCopy;
+            _approvalStatus = approvalStatus;
         }
 
         public IActionResult Index() => RedirectToAction(nameof(Settings));
@@ -26,7 +28,12 @@ namespace RideReady.Controllers
         [HttpGet]
         public async Task<IActionResult> Settings()
         {
-            var model = WhatsAppSettingsViewModel.From(await _store.LoadAsync() ?? new WhatsAppSettings());
+            var saved = await _store.LoadAsync() ?? new WhatsAppSettings();
+            var model = WhatsAppSettingsViewModel.From(saved);
+            var main = _approvalStatus.GetAsync(saved, saved.TwilioTemplateContentSid);
+            var driver = _approvalStatus.GetAsync(saved, saved.TwilioDriverDetailsContentSid);
+            model.MainStatus = await main;
+            model.DriverDetailsStatus = await driver;
             if (TempData["CopyResults"] is string json)
             {
                 model.CopyResults = System.Text.Json.JsonSerializer.Deserialize<List<TemplateCopyResult>>(json) ?? new();
