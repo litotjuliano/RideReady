@@ -26,6 +26,9 @@ namespace RideReady.ViewModels
         public bool HasAccessToken { get; set; }
         public bool HasAuthToken { get; set; }
 
+        /// <summary>What the last "Copy templates from Facebook" did, one entry per template.</summary>
+        public IReadOnlyList<TemplateCopyResult> CopyResults { get; set; } = new List<TemplateCopyResult>();
+
         /// <summary>The page model for the saved settings: tokens are left out, only whether they exist is kept.</summary>
         public static WhatsAppSettingsViewModel From(WhatsAppSettings s) => new()
         {

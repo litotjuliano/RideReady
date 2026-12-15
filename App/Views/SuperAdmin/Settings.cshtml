@@ -133,3 +133,23 @@
         </div>
     </form>
 </section>
+
+<section class="rr-acard rr-panel">
+    <h2>Copy templates from Facebook to Twilio</h2>
+    <p>Reads your approved Facebook templates (message and driver-details), creates the same text in Twilio and sends it to WhatsApp for approval. Needs the Facebook Business Account ID and token, and the Twilio SID and token, saved above. A template that already has a Twilio Content SID is skipped.</p>
+    <form asp-controller="SuperAdmin" asp-action="CopyTemplates" method="post">
+        @Html.AntiForgeryToken()
+        <div class="rr-btn-row">
+            <button type="submit" class="rr-btn rr-btn-sec">Copy templates from Facebook</button>
+        </div>
+    </form>
+    @if (Model.CopyResults.Count > 0)
+    {
+        <ul>
+            @foreach (var r in Model.CopyResults)
+            {
+                <li><b>@r.TemplateName</b> (@r.Slot): @r.Outcome. @r.Detail @(r.ContentSid != null ? $"[{r.ContentSid}]" : "")</li>
+            }
+        </ul>
+    }
+</section>

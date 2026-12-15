@@ -30,7 +30,7 @@ namespace RideReady.Tests.Controllers
         private sealed record Harness(
             SuperAdminController Controller, Func<WhatsAppSettingsStore> NewStore, RecordingHttpHandler Twilio, RecordingHttpHandler Facebook);
 
-        private static async Task<Harness> BuildAsync(WhatsAppSettings? saved = null, HttpStatusCode twilioStatus = HttpStatusCode.Created, string twilioBody = "{\"sid\":\"SM1\"}")
+        private static async Task<Harness> BuildAsync(WhatsAppSettings? saved = null, HttpStatusCode twilioStatus = HttpStatusCode.Created, string twilioBody = "{\"sid\":\"SM1\"}", ITemplateCopyService? copier = null)
         {
             var db = Guid.NewGuid().ToString();
             var protection = new EphemeralDataProtectionProvider();
@@ -46,7 +46,8 @@ namespace RideReady.Tests.Controllers
             var controller = new SuperAdminController(
                 NewStore(),
                 new WhatsAppCloudApiSender(new HttpClient(facebook), options),
-                new TwilioWhatsAppSender(new HttpClient(twilio), options))
+                new TwilioWhatsAppSender(new HttpClient(twilio), options),
+                copier ?? new FakeTemplateCopyService())
             {
                 TempData = new TempDataDictionary(new Microsoft.AspNetCore.Http.DefaultHttpContext(), new NullTempDataProvider())
             };
@@ -148,6 +149,50 @@ namespace RideReady.Tests.Controllers
             await h.Controller.SendTest(WhatsAppProviders.Twilio, "0123456789");
 
             Assert.Contains("Invalid From", (string)h.Controller.TempData["ErrorMessage"]!);
+        }
+
+        private sealed class FakeTemplateCopyService : ITemplateCopyService
+        {
+            public List<TemplateCopyResult> Results { get; } = new();
+            public WhatsAppSettings? Received { get; private set; }
+
+            public Task<IReadOnlyList<TemplateCopyResult>> CopyFromFacebookAsync(WhatsAppSettings settings, CancellationToken ct = default)
+            {
+                Received = settings;
+                return Task.FromResult<IReadOnlyList<TemplateCopyResult>>(Results);
+            }
+        }
+
+        [Fact]
+        public async Task CopyTemplates_SavesReturnedSidsAndKeepsOtherSettings()
+        {
+            var copier = new FakeTemplateCopyService();
+            copier.Results.Add(new("Main", "booking_update", "Copied", "ok", "HXmain"));
+            copier.Results.Add(new("DriverDetails", "driver_details", "Created", "approval failed", "HXdriver"));
+            var h = await BuildAsync(copier: copier);
+
+            var result = await h.Controller.CopyTemplates();
+
+            Assert.IsType<RedirectToActionResult>(result);
+            Assert.Equal("meta-secret", copier.Received!.AccessToken); // the copy runs with the saved (decrypted) settings
+            var loaded = (await h.NewStore().LoadAsync())!;
+            Assert.Equal("HXmain", loaded.TwilioTemplateContentSid);
+            Assert.Equal("HXdriver", loaded.TwilioDriverDetailsContentSid);
+            Assert.Equal("0192462592", loaded.OperatorPhone);
+            Assert.Equal("twilio-secret", loaded.TwilioAuthToken);
+            Assert.Contains("booking_update", (string)h.Controller.TempData["CopyResults"]!);
+        }
+
+        [Fact]
+        public async Task CopyTemplates_NotCopiedResults_ChangeNothing()
+        {
+            var copier = new FakeTemplateCopyService();
+            copier.Results.Add(new("Main", "booking_update", "NotCopied", "not approved", null));
+            var h = await BuildAsync(copier: copier);
+
+            await h.Controller.CopyTemplates();
+
+            Assert.Equal("", (await h.NewStore().LoadAsync())!.TwilioTemplateContentSid);
         }
 
         [Fact]

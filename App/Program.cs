@@ -58,6 +58,7 @@ builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("Emai
 builder.Services.Configure<GoogleCalendarSettings>(builder.Configuration.GetSection("GoogleCalendarSettings"));
 
 builder.Services.AddWhatsAppProviders(builder.Configuration);
+builder.Services.AddHttpClient<ITemplateCopyService, TemplateCopyService>();
 builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 builder.Services.AddScoped<ICalendarSyncService, GoogleCalendarSyncService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();

@@ -11,19 +11,46 @@ namespace RideReady.Controllers
         private readonly WhatsAppSettingsStore _store;
         private readonly WhatsAppCloudApiSender _facebook;
         private readonly TwilioWhatsAppSender _twilio;
+        private readonly ITemplateCopyService _templateCopy;
 
-        public SuperAdminController(WhatsAppSettingsStore store, WhatsAppCloudApiSender facebook, TwilioWhatsAppSender twilio)
+        public SuperAdminController(WhatsAppSettingsStore store, WhatsAppCloudApiSender facebook, TwilioWhatsAppSender twilio, ITemplateCopyService templateCopy)
         {
             _store = store;
             _facebook = facebook;
             _twilio = twilio;
+            _templateCopy = templateCopy;
         }
 
         public IActionResult Index() => RedirectToAction(nameof(Settings));
 
         [HttpGet]
-        public async Task<IActionResult> Settings() =>
-            View(WhatsAppSettingsViewModel.From(await _store.LoadAsync() ?? new WhatsAppSettings()));
+        public async Task<IActionResult> Settings()
+        {
+            var model = WhatsAppSettingsViewModel.From(await _store.LoadAsync() ?? new WhatsAppSettings());
+            if (TempData["CopyResults"] is string json)
+            {
+                model.CopyResults = System.Text.Json.JsonSerializer.Deserialize<List<TemplateCopyResult>>(json) ?? new();
+            }
+            return View(model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CopyTemplates()
+        {
+            var saved = await _store.LoadAsync() ?? new WhatsAppSettings();
+            var results = await _templateCopy.CopyFromFacebookAsync(saved);
+
+            foreach (var result in results.Where(r => r.ContentSid != null && r.Outcome is "Copied" or "Created"))
+            {
+                if (result.Slot == "Main") saved.TwilioTemplateContentSid = result.ContentSid!;
+                else saved.TwilioDriverDetailsContentSid = result.ContentSid!;
+            }
+
+            await _store.SaveAsync(saved);
+            TempData["CopyResults"] = System.Text.Json.JsonSerializer.Serialize(results);
+            return RedirectToAction(nameof(Settings));
+        }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
