@@ -1,7 +1,31 @@
 namespace RideReady.Services
 {
+    public static class WhatsAppProviders
+    {
+        public const string Facebook = "Facebook";
+        public const string Twilio = "Twilio";
+    }
+
     public class WhatsAppSettings
     {
+        /// <summary>Which provider sends messages: <see cref="WhatsAppProviders.Facebook"/> (Meta Cloud API) or <see cref="WhatsAppProviders.Twilio"/>.</summary>
+        public string Provider { get; set; } = WhatsAppProviders.Facebook;
+
+        /// <summary>WhatsApp Business Account id; only used to read the approved Meta templates when copying them to Twilio.</summary>
+        public string BusinessAccountId { get; set; } = string.Empty;
+
+        public string TwilioAccountSid { get; set; } = string.Empty;
+        public string TwilioAuthToken { get; set; } = string.Empty;
+
+        /// <summary>The Twilio WhatsApp sender number, e.g. "+60123456789" (a "whatsapp:" prefix is accepted).</summary>
+        public string TwilioFromNumber { get; set; } = string.Empty;
+
+        /// <summary>Twilio Content SID (HX...) of the template used for every message; same role as <see cref="TemplateName"/> on Facebook.</summary>
+        public string TwilioTemplateContentSid { get; set; } = string.Empty;
+
+        /// <summary>Twilio Content SID of the driver-details template; same role as <see cref="DriverDetailsTemplateName"/> on Facebook.</summary>
+        public string TwilioDriverDetailsContentSid { get; set; } = string.Empty;
+
         public string ApiUrl { get; set; } = string.Empty;
         public string AccessToken { get; set; } = string.Empty;
         public string PhoneNumberId { get; set; } = string.Empty;

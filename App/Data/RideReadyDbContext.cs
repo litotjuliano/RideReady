@@ -19,10 +19,14 @@ namespace RideReady.Data
         public DbSet<DriverLocation> DriverLocations => Set<DriverLocation>();
         public DbSet<OperatorCalendarEvent> OperatorCalendarEvents => Set<OperatorCalendarEvent>();
         public DbSet<DriverTimeOff> DriverTimeOffs => Set<DriverTimeOff>();
+        public DbSet<WhatsAppProviderSetting> WhatsAppProviderSettings => Set<WhatsAppProviderSetting>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+
+            // Single settings row with the fixed id 1.
+            modelBuilder.Entity<WhatsAppProviderSetting>().Property(s => s.Id).ValueGeneratedNever();
 
             // Indexes
             modelBuilder.Entity<Booking>()
