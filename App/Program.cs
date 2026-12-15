@@ -89,6 +89,7 @@ builder.Services.AddQuartz(q =>
 builder.Services.AddQuartzHostedService(opts => opts.WaitForJobsToComplete = true);
 
 builder.Services.Configure<AdminCredentialsSettings>(builder.Configuration.GetSection("AdminCredentials"));
+builder.Services.Configure<SuperAdminCredentialsSettings>(builder.Configuration.GetSection("SuperAdmin"));
 
 // Signed sign-in links in the admin and driver messages (see MagicLinkService). App:PublicBaseUrl is the site address.
 builder.Services.Configure<AppSettings>(builder.Configuration.GetSection("App"));
@@ -102,6 +103,12 @@ builder.Services.AddAuthentication()
         options.Cookie.Name = "RideReady.AdminAuth";
         options.LoginPath = "/AdminAuth/Login";
         options.AccessDeniedPath = "/AdminAuth/Login";
+    })
+    .AddCookie("SuperAdminAuth", options =>
+    {
+        options.Cookie.Name = "RideReady.SuperAdminAuth";
+        options.LoginPath = "/SuperAdminAuth/Login";
+        options.AccessDeniedPath = "/SuperAdminAuth/Login";
     })
     .AddCookie("DriverAuth", options =>
     {
