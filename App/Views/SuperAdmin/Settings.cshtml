@@ -1,4 +1,135 @@
+@model RideReady.ViewModels.WhatsAppSettingsViewModel
 @{
-    ViewData["Title"] = "Super Admin";
+    ViewData["Title"] = "WhatsApp settings";
+    ViewData["PageHeading"] = "WhatsApp settings";
+    ViewData["Bare"] = true;
+    ViewData["HidePublicHeader"] = true;
 }
-<div class="rr-narrow"><div class="rr-card"><h1>Super Admin</h1></div></div>
+
+@await Html.PartialAsync("_SuperAdminHeader")
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="rr-ok rr-msg" role="status"><div><b>Done.</b><span>@successMessage</span></div></div>
+}
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="rr-err rr-msg" role="alert"><div><b>Could not do that.</b><span>@errorMessage</span></div></div>
+}
+
+<section class="rr-acard rr-panel">
+    <form asp-controller="SuperAdmin" asp-action="Settings" method="post">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="rr-summary"></div>
+
+        <h2>Send WhatsApp through</h2>
+        <div class="rr-row">
+            <div class="rr-check rr-check-block">
+                <input type="radio" id="provider-facebook" name="Provider" value="Facebook" checked="@(Model.Provider == "Facebook")" />
+                <label for="provider-facebook">Facebook (Meta Cloud API)</label>
+            </div>
+            <div class="rr-check rr-check-block">
+                <input type="radio" id="provider-twilio" name="Provider" value="Twilio" checked="@(Model.Provider == "Twilio")" />
+                <label for="provider-twilio">Twilio</label>
+            </div>
+        </div>
+
+        <h2>Both providers</h2>
+        <div class="rr-row">
+            <div class="rr-field">
+                <label asp-for="OperatorPhone" class="rr-label">Operator phone (receives the operator messages)</label>
+                <input asp-for="OperatorPhone" type="tel" />
+            </div>
+        </div>
+
+        <h2>Facebook</h2>
+        <div class="rr-row">
+            <div class="rr-field">
+                <label asp-for="ApiUrl" class="rr-label">API URL</label>
+                <input asp-for="ApiUrl" />
+            </div>
+            <div class="rr-field">
+                <label asp-for="PhoneNumberId" class="rr-label">Phone number ID</label>
+                <input asp-for="PhoneNumberId" />
+            </div>
+        </div>
+        <div class="rr-row">
+            <div class="rr-field">
+                <label asp-for="AccessToken" class="rr-label">Access token</label>
+                <input asp-for="AccessToken" type="password" value="" autocomplete="new-password" placeholder="@(Model.HasAccessToken ? "Saved - leave blank to keep" : "")" />
+            </div>
+            <div class="rr-field">
+                <label asp-for="BusinessAccountId" class="rr-label">Business Account ID (only used to copy templates to Twilio)</label>
+                <input asp-for="BusinessAccountId" />
+            </div>
+        </div>
+        <div class="rr-row rr-r3">
+            <div class="rr-field">
+                <label asp-for="TemplateName" class="rr-label">Message template name</label>
+                <input asp-for="TemplateName" />
+            </div>
+            <div class="rr-field">
+                <label asp-for="TemplateLanguage" class="rr-label">Template language</label>
+                <input asp-for="TemplateLanguage" />
+            </div>
+            <div class="rr-field">
+                <label asp-for="DriverDetailsTemplateName" class="rr-label">Driver-details template name</label>
+                <input asp-for="DriverDetailsTemplateName" />
+            </div>
+        </div>
+
+        <h2>Twilio</h2>
+        <div class="rr-row">
+            <div class="rr-field">
+                <label asp-for="TwilioAccountSid" class="rr-label">Account SID</label>
+                <input asp-for="TwilioAccountSid" />
+            </div>
+            <div class="rr-field">
+                <label asp-for="TwilioAuthToken" class="rr-label">Auth token</label>
+                <input asp-for="TwilioAuthToken" type="password" value="" autocomplete="new-password" placeholder="@(Model.HasAuthToken ? "Saved - leave blank to keep" : "")" />
+            </div>
+        </div>
+        <div class="rr-row rr-r3">
+            <div class="rr-field">
+                <label asp-for="TwilioFromNumber" class="rr-label">From number (e.g. +60123456789)</label>
+                <input asp-for="TwilioFromNumber" />
+            </div>
+            <div class="rr-field">
+                <label asp-for="TwilioTemplateContentSid" class="rr-label">Message template Content SID</label>
+                <input asp-for="TwilioTemplateContentSid" />
+            </div>
+            <div class="rr-field">
+                <label asp-for="TwilioDriverDetailsContentSid" class="rr-label">Driver-details Content SID</label>
+                <input asp-for="TwilioDriverDetailsContentSid" />
+            </div>
+        </div>
+
+        <div class="rr-btn-row">
+            <button type="submit" class="rr-btn">Save settings</button>
+        </div>
+    </form>
+</section>
+
+<section class="rr-acard rr-panel">
+    <h2>Send a test message</h2>
+    <p>Uses the saved settings of the provider you pick, so you can check Twilio before switching to it.</p>
+    <form asp-controller="SuperAdmin" asp-action="SendTest" method="post">
+        @Html.AntiForgeryToken()
+        <div class="rr-row">
+            <div class="rr-field">
+                <label for="test-provider" class="rr-label">Provider</label>
+                <select id="test-provider" name="provider">
+                    <option value="Facebook">Facebook</option>
+                    <option value="Twilio">Twilio</option>
+                </select>
+            </div>
+            <div class="rr-field">
+                <label for="test-phone" class="rr-label">Send to (phone)</label>
+                <input id="test-phone" name="toPhone" type="tel" />
+            </div>
+        </div>
+        <div class="rr-btn-row">
+            <button type="submit" class="rr-btn rr-btn-sec">Send test</button>
+        </div>
+    </form>
+</section>
