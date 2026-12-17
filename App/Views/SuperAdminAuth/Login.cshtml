@@ -1,0 +1,35 @@
+@model RideReady.ViewModels.AdminLoginViewModel
+@{
+    ViewData["Title"] = "Super Admin Login";
+    ViewData["Bare"] = true;
+}
+
+<div class="rr-narrow rr-login">
+    <div class="rr-card">
+        <span class="rr-pill">Owner only</span>
+        <h1>Super Admin login</h1>
+        <form asp-controller="SuperAdminAuth" asp-action="Login" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="rr-summary"></div>
+            <div class="rr-row">
+                <div class="rr-field">
+                    <label asp-for="Username" class="rr-label"></label>
+                    <input asp-for="Username" autocomplete="username" />
+                    <span asp-validation-for="Username" class="rr-error"></span>
+                </div>
+            </div>
+            <div class="rr-row">
+                <div class="rr-field">
+                    <label asp-for="Password" class="rr-label"></label>
+                    <input asp-for="Password" type="password" autocomplete="current-password" />
+                    <span asp-validation-for="Password" class="rr-error"></span>
+                </div>
+            </div>
+            <button type="submit" class="rr-go">Sign in <i aria-hidden="true"></i></button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

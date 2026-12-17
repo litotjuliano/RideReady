@@ -15,6 +15,10 @@ services:
       App__PublicBaseUrl: http://${LAN_IP:-localhost}:5000
       AdminCredentials__Username: admin
       AdminCredentials__Password: ChangeMe123!
+      SuperAdmin__Username: superadmin
+      SuperAdmin__Password: ChangeMe123!
+      # Keep the data-protection keys between runs, otherwise saved WhatsApp tokens become unreadable each time the container is recreated.
+      DataProtection__KeysPath: /keys
       WhatsAppSettings__AccessToken: ""
       WhatsAppSettings__PhoneNumberId: ""
       WhatsAppSettings__OperatorPhone: ""

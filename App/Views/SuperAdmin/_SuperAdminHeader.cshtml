@@ -1,0 +1,17 @@
+@{
+    var heading = ViewData["PageHeading"] as string ?? ViewData["Title"] as string ?? string.Empty;
+}
+<header class="rr-banner">
+    <div class="rr-brandrow">
+        <span class="rr-pill rr-pill-sun">Super Admin</span>
+        <partial name="_ThemeToggle" />
+    </div>
+    <h1>@heading</h1>
+    <nav class="rr-nav" aria-label="Super Admin">
+        <a asp-controller="SuperAdmin" asp-action="Settings" class="on" aria-current="page">Settings</a>
+        <form asp-controller="SuperAdminAuth" asp-action="Logout" method="post">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="rr-out">Sign out</button>
+        </form>
+    </nav>
+</header>
