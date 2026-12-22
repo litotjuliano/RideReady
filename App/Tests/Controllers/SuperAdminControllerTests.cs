@@ -105,6 +105,27 @@ namespace RideReady.Tests.Controllers
             Assert.Equal("0111111111", loaded.OperatorPhone);
         }
 
+        // MVC binds an empty input to null, and the page reads .Length on these when it redraws.
+        [Fact]
+        public async Task Post_Refused_WithEmptyInputsBoundAsNull_ReturnsModelThePageCanRender()
+        {
+            var h = await BuildAsync();
+            var vm = PostedFromSaved(m =>
+            {
+                m.Provider = WhatsAppProviders.Twilio;
+                m.TwilioAccountSid = null!;
+                m.TwilioTemplateContentSid = null!;
+                m.TwilioDriverDetailsContentSid = null!;
+            });
+
+            var model = Assert.IsType<WhatsAppSettingsViewModel>(Assert.IsType<ViewResult>(await h.Controller.Settings(vm)).Model);
+
+            Assert.Equal("", model.TwilioTemplateContentSid);
+            Assert.Equal("", model.TwilioDriverDetailsContentSid);
+            Assert.Equal("", model.AccessToken);
+            Assert.True(model.HasAccessToken);
+        }
+
         [Fact]
         public async Task Post_TamperedProvider_Refused()
         {

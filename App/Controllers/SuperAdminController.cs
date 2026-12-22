@@ -73,10 +73,11 @@ namespace RideReady.Controllers
             if (errors.Count > 0)
             {
                 foreach (var error in errors) ModelState.AddModelError(string.Empty, error);
-                model.AccessToken = model.TwilioAuthToken = string.Empty;
-                model.HasAccessToken = saved.AccessToken.Length > 0;
-                model.HasAuthToken = saved.TwilioAuthToken.Length > 0;
-                return View(model);
+                // Not the posted model: MVC binds empty inputs to null, which the page cannot render.
+                var redraw = WhatsAppSettingsViewModel.From(merged);
+                redraw.HasAccessToken = saved.AccessToken.Length > 0;
+                redraw.HasAuthToken = saved.TwilioAuthToken.Length > 0;
+                return View(redraw);
             }
 
             await _store.SaveAsync(merged);

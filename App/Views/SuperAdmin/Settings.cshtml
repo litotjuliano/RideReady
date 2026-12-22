@@ -42,7 +42,8 @@
             </div>
         </div>
 
-        <h2>Facebook</h2>
+        <details class="rr-provider" data-provider="Facebook" open="@(Model.Provider == "Facebook")">
+            <summary><h2>Facebook</h2></summary>
         <div class="rr-row">
             <div class="rr-field">
                 <label asp-for="ApiUrl" class="rr-label">API URL</label>
@@ -78,7 +79,10 @@
             </div>
         </div>
 
-        <h2>Twilio</h2>
+        </details>
+
+        <details class="rr-provider" data-provider="Twilio" open="@(Model.Provider == "Twilio")">
+            <summary><h2>Twilio</h2></summary>
         <div class="rr-row">
             <div class="rr-field">
                 <label asp-for="TwilioAccountSid" class="rr-label">Account SID</label>
@@ -105,6 +109,8 @@
                 @if (Model.TwilioDriverDetailsContentSid.Length > 0) {<span class="rr-hint">WhatsApp approval: <b>@Model.DriverDetailsStatus.Status</b>@(Model.DriverDetailsStatus.Reason != null ? " (" + Model.DriverDetailsStatus.Reason + ")" : "")</span>}
             </div>
         </div>
+
+        </details>
 
         <div class="rr-btn-row">
             <button type="submit" class="rr-btn">Save settings</button>
@@ -157,3 +163,16 @@
         </ul>
     }
 </section>
+
+@section Scripts {
+    <script>
+        // Picking a provider opens its settings and closes the other; the headings still open either by hand.
+        document.querySelectorAll('input[name="Provider"]').forEach(function (radio) {
+            radio.addEventListener('change', function () {
+                document.querySelectorAll('.rr-provider').forEach(function (section) {
+                    section.open = section.dataset.provider === radio.value;
+                });
+            });
+        });
+    </script>
+}
