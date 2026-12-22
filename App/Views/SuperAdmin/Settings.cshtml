@@ -1,0 +1,178 @@
+@model RideReady.ViewModels.WhatsAppSettingsViewModel
+@{
+    ViewData["Title"] = "WhatsApp settings";
+    ViewData["PageHeading"] = "WhatsApp settings";
+    ViewData["Bare"] = true;
+    ViewData["HidePublicHeader"] = true;
+}
+
+@await Html.PartialAsync("_SuperAdminHeader")
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="rr-ok rr-msg" role="status"><div><b>Done.</b><span>@successMessage</span></div></div>
+}
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="rr-err rr-msg" role="alert"><div><b>Could not do that.</b><span>@errorMessage</span></div></div>
+}
+
+<section class="rr-acard rr-panel">
+    <form asp-controller="SuperAdmin" asp-action="Settings" method="post">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="rr-summary"></div>
+
+        <h2>Send WhatsApp through</h2>
+        <div class="rr-row">
+            <div class="rr-check rr-check-block">
+                <input type="radio" id="provider-facebook" name="Provider" value="Facebook" checked="@(Model.Provider == "Facebook")" />
+                <label for="provider-facebook">Facebook (Meta Cloud API)</label>
+            </div>
+            <div class="rr-check rr-check-block">
+                <input type="radio" id="provider-twilio" name="Provider" value="Twilio" checked="@(Model.Provider == "Twilio")" />
+                <label for="provider-twilio">Twilio</label>
+            </div>
+        </div>
+
+        <h2>Both providers</h2>
+        <div class="rr-row">
+            <div class="rr-field">
+                <label asp-for="OperatorPhone" class="rr-label">Operator phone (receives the operator messages)</label>
+                <input asp-for="OperatorPhone" type="tel" />
+            </div>
+        </div>
+
+        <details class="rr-provider" data-provider="Facebook" open="@(Model.Provider == "Facebook")">
+            <summary><h2>Facebook</h2></summary>
+        <div class="rr-row">
+            <div class="rr-field">
+                <label asp-for="ApiUrl" class="rr-label">API URL</label>
+                <input asp-for="ApiUrl" />
+            </div>
+            <div class="rr-field">
+                <label asp-for="PhoneNumberId" class="rr-label">Phone number ID</label>
+                <input asp-for="PhoneNumberId" />
+            </div>
+        </div>
+        <div class="rr-row">
+            <div class="rr-field">
+                <label asp-for="AccessToken" class="rr-label">Access token</label>
+                <input asp-for="AccessToken" type="password" value="" autocomplete="new-password" placeholder="@(Model.HasAccessToken ? "Saved - leave blank to keep" : "")" />
+            </div>
+            <div class="rr-field">
+                <label asp-for="BusinessAccountId" class="rr-label">Business Account ID (only used to copy templates to Twilio)</label>
+                <input asp-for="BusinessAccountId" />
+            </div>
+        </div>
+        <div class="rr-row rr-r3">
+            <div class="rr-field">
+                <label asp-for="TemplateName" class="rr-label">Message template name</label>
+                <input asp-for="TemplateName" />
+            </div>
+            <div class="rr-field">
+                <label asp-for="TemplateLanguage" class="rr-label">Template language</label>
+                <input asp-for="TemplateLanguage" />
+            </div>
+            <div class="rr-field">
+                <label asp-for="DriverDetailsTemplateName" class="rr-label">Driver-details template name</label>
+                <input asp-for="DriverDetailsTemplateName" />
+            </div>
+        </div>
+
+        </details>
+
+        <details class="rr-provider" data-provider="Twilio" open="@(Model.Provider == "Twilio")">
+            <summary><h2>Twilio</h2></summary>
+        <div class="rr-row">
+            <div class="rr-field">
+                <label asp-for="TwilioAccountSid" class="rr-label">Account SID</label>
+                <input asp-for="TwilioAccountSid" />
+            </div>
+            <div class="rr-field">
+                <label asp-for="TwilioAuthToken" class="rr-label">Auth token</label>
+                <input asp-for="TwilioAuthToken" type="password" value="" autocomplete="new-password" placeholder="@(Model.HasAuthToken ? "Saved - leave blank to keep" : "")" />
+            </div>
+        </div>
+        <div class="rr-row rr-r3">
+            <div class="rr-field">
+                <label asp-for="TwilioFromNumber" class="rr-label">From number (e.g. +60123456789)</label>
+                <input asp-for="TwilioFromNumber" />
+            </div>
+            <div class="rr-field">
+                <label asp-for="TwilioTemplateContentSid" class="rr-label">Message template Content SID</label>
+                <input asp-for="TwilioTemplateContentSid" />
+                @if (Model.TwilioTemplateContentSid.Length > 0) {<span class="rr-hint">WhatsApp approval: <b>@Model.MainStatus.Status</b>@(Model.MainStatus.Reason != null ? " (" + Model.MainStatus.Reason + ")" : "")</span>}
+            </div>
+            <div class="rr-field">
+                <label asp-for="TwilioDriverDetailsContentSid" class="rr-label">Driver-details Content SID</label>
+                <input asp-for="TwilioDriverDetailsContentSid" />
+                @if (Model.TwilioDriverDetailsContentSid.Length > 0) {<span class="rr-hint">WhatsApp approval: <b>@Model.DriverDetailsStatus.Status</b>@(Model.DriverDetailsStatus.Reason != null ? " (" + Model.DriverDetailsStatus.Reason + ")" : "")</span>}
+            </div>
+        </div>
+
+        </details>
+
+        <div class="rr-btn-row">
+            <button type="submit" class="rr-btn">Save settings</button>
+            <a asp-controller="SuperAdmin" asp-action="Settings" class="rr-btn rr-btn-sec">Refresh approval status</a>
+            @if (Model.ShowApprovalWarning) {<span class="rr-error" role="alert">Twilio is selected but a template is not approved by WhatsApp yet. Messages that use it will fail until it is.</span>}
+        </div>
+    </form>
+</section>
+
+<section class="rr-acard rr-panel">
+    <h2>Send a test message</h2>
+    <p>Uses the saved settings of the provider you pick, so you can check Twilio before switching to it.</p>
+    <form asp-controller="SuperAdmin" asp-action="SendTest" method="post">
+        @Html.AntiForgeryToken()
+        <div class="rr-row">
+            <div class="rr-field">
+                <label for="test-provider" class="rr-label">Provider</label>
+                <select id="test-provider" name="provider">
+                    <option value="Facebook">Facebook</option>
+                    <option value="Twilio">Twilio</option>
+                </select>
+            </div>
+            <div class="rr-field">
+                <label for="test-phone" class="rr-label">Send to (phone)</label>
+                <input id="test-phone" name="toPhone" type="tel" />
+            </div>
+        </div>
+        <div class="rr-btn-row">
+            <button type="submit" class="rr-btn rr-btn-sec">Send test</button>
+        </div>
+    </form>
+</section>
+
+<section class="rr-acard rr-panel">
+    <h2>Copy templates from Facebook to Twilio</h2>
+    <p>Reads your approved Facebook templates (message and driver-details), creates the same text in Twilio and sends it to WhatsApp for approval. Needs the Facebook Business Account ID and token, and the Twilio SID and token, saved above. A template that already has a Twilio Content SID is skipped.</p>
+    <form asp-controller="SuperAdmin" asp-action="CopyTemplates" method="post">
+        @Html.AntiForgeryToken()
+        <div class="rr-btn-row">
+            <button type="submit" class="rr-btn rr-btn-sec">Copy templates from Facebook</button>
+        </div>
+    </form>
+    @if (Model.CopyResults.Count > 0)
+    {
+        <ul>
+            @foreach (var r in Model.CopyResults)
+            {
+                <li><b>@r.TemplateName</b> (@r.Slot): @r.Outcome. @r.Detail @(r.ContentSid != null ? $"[{r.ContentSid}]" : "")</li>
+            }
+        </ul>
+    }
+</section>
+
+@section Scripts {
+    <script>
+        // Picking a provider opens its settings and closes the other; the headings still open either by hand.
+        document.querySelectorAll('input[name="Provider"]').forEach(function (radio) {
+            radio.addEventListener('change', function () {
+                document.querySelectorAll('.rr-provider').forEach(function (section) {
+                    section.open = section.dataset.provider === radio.value;
+                });
+            });
+        });
+    </script>
+}

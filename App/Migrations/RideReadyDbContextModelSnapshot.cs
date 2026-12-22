@@ -525,6 +525,75 @@ namespace RideReady.Migrations
                     b.ToTable("PricingSettings");
                 });
 
+            modelBuilder.Entity("RideReady.Models.WhatsAppProviderSetting", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("AccessTokenProtected")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ActiveProvider")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ApiUrl")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("BusinessAccountId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("DriverDetailsTemplateName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("OperatorPhone")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("PhoneNumberId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("TemplateLanguage")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("TemplateName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("TwilioAccountSid")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("TwilioAuthTokenProtected")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("TwilioDriverDetailsContentSid")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("TwilioFromNumber")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("TwilioTemplateContentSid")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("WhatsAppProviderSettings");
+                });
+
             modelBuilder.Entity("RideReady.Models.Booking", b =>
                 {
                     b.HasOne("RideReady.Models.Customer", "Customer")

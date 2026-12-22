@@ -2040,6 +2040,25 @@ body.rr-body {
     margin: var(--space-2) 0 var(--space-5);
 }
 
+/* Super Admin: one collapsible block per WhatsApp provider. */
+.rr-provider {
+    margin-bottom: var(--space-4);
+}
+
+.rr-provider summary {
+    cursor: pointer;
+}
+
+.rr-provider summary h2 {
+    display: inline;
+    font-size: 22px;
+    line-height: 28px;
+}
+
+.rr-provider[open] summary {
+    margin-bottom: var(--space-4);
+}
+
 .rr-btn-row {
     display: flex;
     flex-wrap: wrap;

@@ -110,6 +110,7 @@ start "" http://localhost:5000
 echo.
 echo Done. RideReady is running at http://localhost:5000
 echo   Admin login:  http://localhost:5000/AdminAuth/Login   (admin / ChangeMe123^^!)
+echo   Super Admin:  http://localhost:5000/SuperAdminAuth/Login   (superadmin / ChangeMe123^^!)
 echo   Driver login: http://localhost:5000/DriverAuth/Login
 if defined LANIP (
     echo.
